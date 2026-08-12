@@ -1,0 +1,301 @@
+.player-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 80px;
+  min-height: 80px;
+  padding: 0 24px;
+  background: rgba(12, 16, 30, 0.85);
+  border-top: 1px solid rgba(139, 92, 246, 0.2);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  position: relative;
+  z-index: 50;
+
+  /* Left Song Metadata */
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 240px;
+    max-width: 320px;
+    flex: 1;
+  }
+
+  &__thumb-wrapper {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+  }
+
+  &__thumb {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    display: block;
+    border: 1px solid var(--border-glass);
+
+    &--empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      width: 52px;
+      height: 52px;
+    }
+  }
+
+  &__thumb-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.6);
+    pointer-events: none;
+    animation: glowPulse 2s ease-in-out infinite alternate;
+  }
+
+  &__song-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__song-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__song-artist {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Center Controls & Seek Bar */
+  &__center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    max-width: 650px;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__ctrl-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+
+    &:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      transform: scale(1.1);
+    }
+
+    &.is-active {
+      color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.15);
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+  }
+
+  &__play-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent-gradient);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+
+    &:hover:not(:disabled) {
+      transform: scale(1.08);
+      box-shadow: 0 6px 22px rgba(139, 92, 246, 0.6);
+    }
+
+    &--playing {
+      background: var(--accent-pink);
+      box-shadow: 0 4px 18px rgba(236, 72, 153, 0.5);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  &__progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  &__time {
+    font-size: 0.72rem;
+    color: var(--text-subdued);
+    font-weight: 600;
+    min-width: 36px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__progress-bar {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    position: relative;
+    transition: height 0.15s ease;
+
+    &:hover {
+      height: 7px;
+
+      .player-bar__progress-thumb {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .player-bar__progress-fill {
+        background: var(--accent-gradient);
+      }
+    }
+  }
+
+  &__progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent-violet);
+    position: relative;
+    transition: background var(--transition);
+  }
+
+  &__progress-thumb {
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%) scale(0);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px var(--accent-violet);
+    opacity: 0;
+    transition: all 0.15s ease;
+  }
+
+  /* Right Section: Visualizer & Volume */
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 220px;
+    justify-content: flex-end;
+  }
+
+  /* Animated Frequency Visualizer */
+  &__visualizer {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 18px;
+
+    span {
+      width: 3px;
+      height: 4px;
+      background: var(--accent-cyan);
+      border-radius: 999px;
+      transition: height 0.2s ease;
+    }
+
+    &--active {
+      span:nth-child(1) { animation: freqWave 0.6s ease-in-out infinite alternate; }
+      span:nth-child(2) { animation: freqWave 0.8s ease-in-out infinite alternate 0.15s; }
+      span:nth-child(3) { animation: freqWave 0.5s ease-in-out infinite alternate 0.3s; }
+      span:nth-child(4) { animation: freqWave 0.7s ease-in-out infinite alternate 0.45s; }
+    }
+  }
+
+  &__volume-btn {
+    border: none;
+    background: transparent;
+    font-size: 1.1rem;
+    cursor: pointer;
+    opacity: 0.8;
+
+    &:hover { opacity: 1; }
+  }
+
+  &__volume-slider {
+    width: 90px;
+    display: flex;
+    align-items: center;
+
+    .volume-input {
+      width: 100%;
+      height: 4px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+
+      &::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--text-primary);
+        cursor: pointer;
+        box-shadow: 0 0 8px rgba(139, 92, 246, 0.5);
+      }
+    }
+  }
+}
+
+@keyframes glowPulse {
+  from { opacity: 0.4; }
+  to { opacity: 0.8; }
+}
+
+@keyframes freqWave {
+  0% { height: 4px; }
+  100% { height: 18px; }
+}

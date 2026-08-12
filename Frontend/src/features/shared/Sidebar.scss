@@ -1,0 +1,259 @@
+.sidebar {
+  width: 270px;
+  min-width: 270px;
+  height: 100%;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  gap: 12px;
+  z-index: 10;
+
+  &__brand {
+    padding: 8px 10px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  &__brand-logo {
+    position: relative;
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__brand-glow {
+    position: absolute;
+    inset: 0;
+    background: var(--accent-gradient);
+    filter: blur(20px);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  &__menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__menu-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+
+    &:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-hover);
+      border-color: rgba(255, 255, 255, 0.05);
+      transform: translateX(3px);
+    }
+
+    &--active {
+      color: var(--text-primary);
+      background: rgba(139, 92, 246, 0.15);
+      border-color: rgba(139, 92, 246, 0.3);
+      box-shadow: inset 0 0 15px rgba(139, 92, 246, 0.1);
+
+      .sidebar__menu-icon {
+        transform: scale(1.15);
+      }
+    }
+  }
+
+  &__menu-icon {
+    font-size: 1.15rem;
+    transition: transform var(--transition);
+  }
+
+  &__active-indicator {
+    position: absolute;
+    right: 12px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-violet);
+    box-shadow: 0 0 10px var(--accent-violet);
+  }
+
+  &__divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-glass), transparent);
+    margin: 2px 6px;
+  }
+
+  &__section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 10px;
+  }
+
+  &__section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-subdued);
+  }
+
+  &__badge {
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+  }
+
+  &__playlist-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 4px;
+  }
+
+  &__playlist-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-align: left;
+
+    &:hover {
+      background: var(--bg-surface-hover);
+      border-color: rgba(255, 255, 255, 0.06);
+      transform: translateX(2px);
+
+      .sidebar__playlist-name {
+        color: var(--hover-color, var(--text-primary));
+      }
+    }
+
+    &--active {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--hover-color, var(--accent-violet));
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+      .sidebar__playlist-name {
+        color: var(--text-primary);
+        font-weight: 700;
+      }
+    }
+  }
+
+  &__playlist-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  &__playlist-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__playlist-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color var(--transition);
+  }
+
+  &__playlist-sub {
+    font-size: 0.68rem;
+    color: var(--text-subdued);
+  }
+
+  /* User Profile Footer */
+  &__user-profile {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    margin-top: auto;
+  }
+
+  &__user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+  }
+
+  &__user-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__user-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__user-status {
+    font-size: 0.68rem;
+    color: var(--accent-emerald);
+    font-weight: 600;
+  }
+}
