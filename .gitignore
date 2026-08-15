@@ -25,3 +25,9 @@ Thumbs.db
 # IDE & Editor
 .vscode/
 .idea/
+
+# Vercel
+.vercel/
+Frontend/.vercel/
+Backend/.vercel/
+

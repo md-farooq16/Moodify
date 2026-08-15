@@ -34,7 +34,6 @@ const SongPlayer = () => {
   const [progress, setProgress] = useState(0)
   const [currentTime, setCurrentTime] = useState('00:00')
   const [duration, setDuration] = useState('00:00')
-  const audioRef = useRef(null)
 
   const [ytPlayer, setYtPlayer] = useState(null)
   const progressInterval = useRef(null)
@@ -54,15 +53,10 @@ const SongPlayer = () => {
   }, [song, normalizedMood, selectedMood])
 
   useEffect(() => {
-    if (!song?.url) {
-      setProgress(0)
-      setCurrentTime('00:00')
-      setPlaying(false)
-      if (ytPlayer) {
-        ytPlayer.pauseVideo()
-      }
+    if (!song?.url && ytPlayer) {
+      ytPlayer.pauseVideo()
     }
-  }, [song])
+  }, [song, ytPlayer])
 
   // Custom interval to sync YouTube progress since there's no onTimeUpdate
   useEffect(() => {
@@ -207,7 +201,7 @@ const SongPlayer = () => {
           </div>
           <div className="song-player__progress-labels">
             <span>{currentTime}</span>
-            <span>{track.duration}</span>
+            <span>{duration}</span>
           </div>
         </div>
 

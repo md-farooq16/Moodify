@@ -12,10 +12,12 @@ export default function FaceExpression({ onMoodDetected }) {
 
   useEffect(() => {
     initFace(videoRef, landmarkRef);
+    const landmarkEl = landmarkRef.current;
+    const videoEl = videoRef.current;
     return () => {
-      if (landmarkRef.current) landmarkRef.current.close();
-      if (videoRef.current?.srcObject) {
-        videoRef.current.srcObject.getTracks().forEach((t) => t.stop());
+      if (landmarkEl) landmarkEl.close();
+      if (videoEl?.srcObject) {
+        videoEl.srcObject.getTracks().forEach((t) => t.stop());
       }
     };
   }, []);

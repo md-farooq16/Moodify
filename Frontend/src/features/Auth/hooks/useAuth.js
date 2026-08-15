@@ -1,5 +1,5 @@
 import { login, register, logout, getMe } from "../services/auth.api";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useCallback } from "react";
 import { AuthContext } from "../auth.context";
 
 export const useAuth = () => {
@@ -11,7 +11,6 @@ export const useAuth = () => {
             const data = await register({ username, email, password });
             setUser(data.user);
         } catch (err) {
-            const message = err.response?.data?.message || err.message;
             console.error("Register error:", err.response?.data?.message || err.message);
             throw err;
         } finally {
@@ -32,17 +31,17 @@ export const useAuth = () => {
         }
     }
 
-    async function handleGetMe() {
+    const handleGetMe = useCallback(async () => {
         try {
             setLoading(true);
             const data = await getMe();
             setUser(data.user);
-        } catch (err) {
+        } catch {
             setUser(null);
         } finally {
             setLoading(false);
         }
-    }
+    }, [setUser, setLoading]);
 
     async function handleLogout() {
         try { 
@@ -58,7 +57,7 @@ export const useAuth = () => {
 
     useEffect(() => {
         handleGetMe();
-    }, []);
+    }, [handleGetMe]);
 
     return { user, loading, handleRegister, handleLogin, handleGetMe, handleLogout };
-};
+};

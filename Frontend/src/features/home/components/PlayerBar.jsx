@@ -1,14 +1,20 @@
-import React, { useEffect, useState, useRef, useContext } from 'react'
+import React, { useEffect, useState, useRef, useContext, useCallback } from 'react'
 import YouTube from 'react-youtube'
 import { songContext } from '../song.context'
 import './PlayerBar.scss'
+
+const formatTime = (seconds) => {
+  if (!seconds || isNaN(seconds)) return '0:00'
+  const m = Math.floor(seconds / 60)
+  const s = Math.floor(seconds % 60)
+  return `${m}:${String(s).padStart(2, '0')}`
+}
 
 const PlayerBar = () => {
   const { 
     song, 
     loading, 
     playlist, 
-    currentIndex, 
     playNextSong, 
     playPrevSong,
     setIsPlaying
@@ -27,19 +33,12 @@ const PlayerBar = () => {
   const progressInterval = useRef(null)
   const progressBarRef = useRef(null)
 
-  // Reset state when song changes
+  // Reset video player when song is removed
   useEffect(() => {
-    if (!song?.url) {
-      setProgress(0)
-      setCurrentTime('0:00')
-      setDuration('0:00')
-      setPlaying(false)
-      if (setIsPlaying) setIsPlaying(false)
-      if (ytPlayer) {
-        try { ytPlayer.pauseVideo() } catch (e) {}
-      }
+    if (!song?.url && ytPlayer) {
+      try { ytPlayer.pauseVideo() } catch { /* ignore */ }
     }
-  }, [song])
+  }, [song?.url, ytPlayer])
 
   // Progress sync loop
   useEffect(() => {
@@ -53,7 +52,7 @@ const PlayerBar = () => {
             setCurrentTime(formatTime(cur))
             setDuration(formatTime(dur))
           }
-        } catch (e) {}
+        } catch { /* ignore */ }
       }, 350)
     } else {
       if (progressInterval.current) clearInterval(progressInterval.current)
@@ -62,13 +61,6 @@ const PlayerBar = () => {
       if (progressInterval.current) clearInterval(progressInterval.current)
     }
   }, [playing, ytPlayer])
-
-  const formatTime = (seconds) => {
-    if (!seconds || isNaN(seconds)) return '0:00'
-    const m = Math.floor(seconds / 60)
-    const s = Math.floor(seconds % 60)
-    return `${m}:${String(s).padStart(2, '0')}`
-  }
 
   const togglePlay = () => {
     if (!ytPlayer) return
@@ -83,10 +75,10 @@ const PlayerBar = () => {
     setYtPlayer(event.target)
     try {
       event.target.setVolume(volume)
-    } catch (e) {}
+    } catch { /* ignore */ }
   }
 
-  const handleYtStateChange = (event) => {
+  const handleYtStateChange = useCallback((event) => {
     if (event.data === 1) {
       setPlaying(true)
       if (setIsPlaying) setIsPlaying(true)
@@ -106,7 +98,7 @@ const PlayerBar = () => {
         playNextSong(isShuffle)
       }
     }
-  }
+  }, [isRepeat, ytPlayer, playNextSong, isShuffle, setIsPlaying])
 
   const handleSeek = (e) => {
     if (!ytPlayer || !progressBarRef.current) return
@@ -126,7 +118,7 @@ const PlayerBar = () => {
     if (ytPlayer) {
       try {
         ytPlayer.setVolume(val)
-      } catch (err) {}
+      } catch { /* ignore */ }
     }
   }
 

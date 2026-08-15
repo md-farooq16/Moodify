@@ -18,21 +18,17 @@ const moodColors = {
 }
 
 const Home = () => {
+  const location = useLocation()
+  const params = new URLSearchParams(location.search)
+  const initialMood = params.get('mood')
+  
   const [allSongs, setAllSongs] = useState([])
-  const [selectedMoodFilter, setSelectedMoodFilter] = useState('All')
+  const [selectedMoodFilter, setSelectedMoodFilter] = useState(
+    initialMood && moodEmojis[initialMood] ? initialMood : 'All'
+  )
   const { setSong } = useContext(songContext)
   const { handleGetSong } = useSong()
   const navigate = useNavigate()
-  const location = useLocation()
-
-  // Parse URL query parameter if present (e.g., /?mood=Happy)
-  useEffect(() => {
-    const params = new URLSearchParams(location.search)
-    const moodParam = params.get('mood')
-    if (moodParam && moodEmojis[moodParam]) {
-      setSelectedMoodFilter(moodParam)
-    }
-  }, [location.search])
 
   useEffect(() => {
     fetchAllSongs()

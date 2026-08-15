@@ -3,6 +3,15 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const redis = require("../config/cache");
 
+const isProd = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+    maxAge: 24 * 60 * 60 * 1000
+};
+
 async function registerUser(req, res) {
     try { 
         const { username, email, password } = req.body;
@@ -21,12 +30,7 @@ async function registerUser(req, res) {
 
         const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 24 * 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
 
         return res.status(201).json({
             message: "User registered successfully",
@@ -66,12 +70,7 @@ async function loginUser(req, res) {
             { expiresIn: "1d" }
         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 24 * 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
 
         return res.status(200).json({
             message: "Login successful",
@@ -106,7 +105,7 @@ async function logoutUser(req, res) {
         if (!token) {
             return res.status(400).json({ message: "No token found" });
         }
-        res.clearCookie("token");
+        res.clearCookie("token", cookieOptions);
         await redis.set(token, Date.now().toString(), "EX", 24 * 60 * 60);
         return res.status(200).json({ message: "Logged out successfully" });
     } catch (error) {
@@ -120,4 +119,4 @@ module.exports = {
     loginUser,
     getMe,
     logoutUser
-};
+};
