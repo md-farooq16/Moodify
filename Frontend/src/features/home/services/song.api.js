@@ -5,6 +5,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:3000").repla
 const api = axios.create({
   baseURL: `${API_BASE}/api/songs`,
   withCredentials: true,
+  timeout: 7000
 });
 
 export async function fetchSongs(mood) {
