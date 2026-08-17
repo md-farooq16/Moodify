@@ -1,6 +1,7 @@
 import React from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../Auth/hooks/useAuth'
+import useSong from '../home/hooks/useSong'
 import './Sidebar.scss'
 
 const navItems = [
@@ -24,10 +25,16 @@ const Sidebar = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuth()
+  const { handleGetSong } = useSong()
 
   const params = new URLSearchParams(location.search)
   const currentMood = params.get('mood')
   const displayName = user?.username || user?.name || user?.email?.split('@')[0] || 'User'
+
+  const handlePlaylistClick = (mood) => {
+    navigate(`/?mood=${mood}`)
+    handleGetSong(mood)
+  }
 
   return (
     <aside className="sidebar">
@@ -73,7 +80,7 @@ const Sidebar = () => {
               <button
                 key={pl.mood}
                 className={`sidebar__playlist-card ${isSelected ? 'sidebar__playlist-card--active' : ''}`}
-                onClick={() => navigate(`/?mood=${pl.mood}`)}
+                onClick={() => handlePlaylistClick(pl.mood)}
                 style={{ '--hover-color': pl.color }}
               >
                 <div className="sidebar__playlist-avatar" style={{ backgroundColor: `${pl.color}20` }}>

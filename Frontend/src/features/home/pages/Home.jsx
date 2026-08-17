@@ -56,6 +56,7 @@ const Home = () => {
       setSearchParams(searchParams)
     } else {
       setSearchParams({ mood })
+      handleGetSong(mood)
     }
   }
 
