@@ -6,6 +6,7 @@ const useSong = () => {
   const { song, setSong, loading, setLoading } = useContext(songContext)
 
   async function handleGetSong(mood) {
+    if (!mood) return;
     try {
       setLoading(true)
       const songs = await fetchSongs(mood)
@@ -13,10 +14,13 @@ const useSong = () => {
       if (Array.isArray(songs) && songs.length > 0) {
         const randomIndex = Math.floor(Math.random() * songs.length);
         selectedSong = songs[randomIndex];
-      } else if (songs && !Array.isArray(songs)) {
+        setSong(selectedSong, songs, randomIndex);
+      } else if (songs && typeof songs === 'object' && songs.url) {
         selectedSong = songs;
+        setSong(selectedSong, [selectedSong], 0);
+      } else {
+        setSong({});
       }
-      setSong(selectedSong)
     } catch (err) {
       console.error("Error fetching song:", err.response?.data?.message || err.message)
       setSong({})

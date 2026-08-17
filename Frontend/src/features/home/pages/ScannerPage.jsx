@@ -17,20 +17,33 @@ const moodColors = {
 const ScannerPage = () => {
   const [detectedMood, setDetectedMood] = useState(null)
   const [showResult, setShowResult] = useState(false)
+  const [scanError, setScanError] = useState(null)
   const { song, isPlaying } = useContext(songContext)
   const { handleGetSong, loading } = useSong()
 
-  const handleMoodDetected = (moodStr) => {
-    const moodName = moodStr.split(' ')[0]
-    setDetectedMood(moodName)
-    setShowResult(true)
-    handleGetSong(moodName)
+  const handleMoodDetected = (rawMood) => {
+    if (!rawMood) return;
+    const moodName = rawMood.split(' ')[0].trim();
+    if (!moodEmojis[moodName]) {
+      setScanError("Inconclusive emotion detection. Please adjust lighting and try again.");
+      return;
+    }
+
+    setScanError(null);
+    setDetectedMood(moodName);
+    setShowResult(true);
+    handleGetSong(moodName);
+  }
+
+  const handleMoodError = (errorMsg) => {
+    setScanError(errorMsg || "Unable to detect facial emotion. Please center your face.");
   }
 
   const handleManualMoodSelect = (mood) => {
-    setDetectedMood(mood)
-    setShowResult(true)
-    handleGetSong(mood)
+    setScanError(null);
+    setDetectedMood(mood);
+    setShowResult(true);
+    handleGetSong(mood);
   }
 
   return (
@@ -50,12 +63,21 @@ const ScannerPage = () => {
       <div className="scanner-page__grid">
         {/* Left Column: AI Camera HUD */}
         <div className="scanner-page__camera-col">
-          <FaceExpression onMoodDetected={handleMoodDetected} />
+          <FaceExpression 
+            onMoodDetected={handleMoodDetected} 
+            onMoodError={handleMoodError}
+          />
         </div>
 
         {/* Right Column: AI Insights & Real-time Results */}
         <div className="scanner-page__results-col">
-          {showResult && detectedMood ? (
+          {scanError ? (
+            <div className="scanner-placeholder-card scanner-placeholder-card--error">
+              <div className="scanner-placeholder-card__icon">⚠️</div>
+              <h3>Scan Warning</h3>
+              <p>{scanError}</p>
+            </div>
+          ) : showResult && detectedMood ? (
             <div className="scanner-result-card" style={{ '--mood-glow': moodColors[detectedMood] }}>
               <div className="scanner-result-card__header">
                 <span className="scanner-result-card__emoji">{moodEmojis[detectedMood]}</span>
@@ -89,7 +111,11 @@ const ScannerPage = () => {
                         </span>
                       </div>
                     </div>
-                  ) : null}
+                  ) : (
+                    <div className="scanner-result-card__empty">
+                      <p>🎵 Finding recommended song...</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -125,3 +151,4 @@ const ScannerPage = () => {
 }
 
 export default ScannerPage
+
