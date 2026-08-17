@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { fetchAllSongs } from '../services/song.api'
 import { songContext } from '../song.context'
 import useSong from '../hooks/useSong'
@@ -17,15 +17,20 @@ const moodColors = {
   Fearful: '#8b5cf6', Disgusted: '#84cc16', Confused: '#06b6d4', Surprised: '#ec4899', Neutral: '#64748b'
 }
 
+const getNormalizedMood = (mood) => {
+  if (!mood) return 'All'
+  const match = Object.keys(moodEmojis).find(
+    (key) => key.toLowerCase() === mood.trim().toLowerCase()
+  )
+  return match || 'All'
+}
+
 const Home = () => {
-  const location = useLocation()
-  const params = new URLSearchParams(location.search)
-  const initialMood = params.get('mood')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const moodParam = searchParams.get('mood')
+  const selectedMoodFilter = getNormalizedMood(moodParam)
   
   const [allSongs, setAllSongs] = useState([])
-  const [selectedMoodFilter, setSelectedMoodFilter] = useState(
-    initialMood && moodEmojis[initialMood] ? initialMood : 'All'
-  )
   const { setSong } = useContext(songContext)
   const { handleGetSong } = useSong()
   const navigate = useNavigate()
@@ -43,6 +48,22 @@ const Home = () => {
 
   const handlePlaySong = (song, index) => {
     setSong(song, filteredSongs, index)
+  }
+
+  const handleSelectMood = (mood) => {
+    if (mood === 'All') {
+      searchParams.delete('mood')
+      setSearchParams(searchParams)
+    } else {
+      setSearchParams({ mood })
+    }
+  }
+
+  const handleSurpriseMe = () => {
+    const availableMoods = ['Excited', 'Happy', 'Sad', 'Angry', 'Fearful', 'Disgusted', 'Confused', 'Surprised', 'Neutral']
+    const randomMood = availableMoods[Math.floor(Math.random() * availableMoods.length)]
+    setSearchParams({ mood: randomMood })
+    handleGetSong(randomMood)
   }
 
   return (
@@ -64,7 +85,7 @@ const Home = () => {
             <button className="hero-banner__btn-primary" onClick={() => navigate('/scanner')}>
               ⚡ Launch AI Mood Scanner
             </button>
-            <button className="hero-banner__btn-secondary" onClick={() => handleGetSong('Happy')}>
+            <button className="hero-banner__btn-secondary" onClick={handleSurpriseMe}>
               🎲 Surprise Me
             </button>
           </div>
@@ -91,7 +112,7 @@ const Home = () => {
               <button
                 key={mood}
                 className={`mood-chip ${isActive ? 'mood-chip--active' : ''}`}
-                onClick={() => setSelectedMoodFilter(mood)}
+                onClick={() => handleSelectMood(mood)}
                 style={{ '--chip-color': moodColors[mood] }}
               >
                 <span className="mood-chip__emoji">{emoji}</span>

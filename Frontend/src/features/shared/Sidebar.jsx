@@ -42,7 +42,7 @@ const Sidebar = () => {
       {/* Primary Navigation */}
       <nav className="sidebar__menu">
         {navItems.map((item) => {
-          const isActive = location.pathname === item.path && !currentMood
+          const isActive = location.pathname === item.path && (!currentMood || currentMood.toLowerCase() === 'all')
           return (
             <button
               key={item.path}
@@ -68,7 +68,7 @@ const Sidebar = () => {
 
         <div className="sidebar__playlist-list">
           {moodPlaylists.map((pl) => {
-            const isSelected = currentMood === pl.mood
+            const isSelected = currentMood?.toLowerCase() === pl.mood.toLowerCase()
             return (
               <button
                 key={pl.mood}
