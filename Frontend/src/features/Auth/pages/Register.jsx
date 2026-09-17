@@ -19,9 +19,9 @@ const Register = () => {
       await handleRegister({ username, email, password });
       navigate("/");
     } catch (err) {
-      const message = err.response?.data?.message || "Registration failed. Try again.";
+      const message = err.response?.data?.message || (err.message.includes("Network") ? "Server offline. Retrying..." : "Registration failed. Please check details or sign in.");
       if (message === "User already exists") {
-        navigate("/login");
+        setErrorMsg("An account with this email already exists. Please click 'Sign in here' below.");
       } else {
         setErrorMsg(message);
       }
