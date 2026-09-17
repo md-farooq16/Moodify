@@ -185,14 +185,49 @@
       text-overflow: ellipsis;
     }
 
+    .track-artist {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
     .track-mood-badge {
       display: inline-block;
-      align-self: flex-start;
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.65rem;
       font-weight: 700;
       color: #fff;
+    }
+
+    .next-mood-song-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #cbd5e1;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        background: rgba(139, 92, 246, 0.25);
+        border-color: #a855f7;
+        color: #ffffff;
+        transform: translateY(-1px);
+      }
     }
   }
 

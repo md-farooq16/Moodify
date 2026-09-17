@@ -20,8 +20,8 @@ const Register = () => {
       navigate("/");
     } catch (err) {
       const message = err.response?.data?.message || (err.message.includes("Network") ? "Server offline. Retrying..." : "Registration failed. Please check details or sign in.");
-      if (message === "User already exists") {
-        setErrorMsg("An account with this email already exists. Please click 'Sign in here' below.");
+      if (message === "User already exists" || message.includes("already exists")) {
+        setErrorMsg("An account with this email already exists! Please click 'Sign in here' below.");
       } else {
         setErrorMsg(message);
       }
@@ -32,8 +32,8 @@ const Register = () => {
     <div className="lr-page">
       <div className="form-container">
         <div className="brand-header">
-          <div className="brand-badge">✨ JOIN THE EXPERIENCE</div>
-          <h1>Moodify ⚡</h1>
+          <div className="brand-badge">⚡ JOIN THE EXPERIENCE</div>
+          <h1>Moodify</h1>
           <p>Create your account to unlock AI facial emotion music curation</p>
         </div>
 
@@ -68,7 +68,14 @@ const Register = () => {
             name="password"
           />
           <button className="button" type="submit" disabled={loading}>
-            {loading ? "Creating Account..." : "Register Account"}
+            {loading ? (
+              <>
+                <span className="btn-spinner" />
+                <span>Creating Account...</span>
+              </>
+            ) : (
+              <span>Register Account</span>
+            )}
           </button>
         </form>
 

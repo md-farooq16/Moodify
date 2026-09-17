@@ -64,8 +64,20 @@ const PlayerBar = () => {
         setPlaying(true)
         if (setIsPlaying) setIsPlaying(true)
       }).catch((e) => {
-        console.warn("Autoplay audio blocked or pending user gesture:", e.message)
+        console.warn("Autoplay audio pending interaction:", e.message)
       })
+    }
+
+    // YouTube track auto-play when song changes
+    if (!isDirectAudio && ytPlayer && song?.url) {
+      try {
+        ytPlayer.loadVideoById(song.url)
+        ytPlayer.playVideo()
+        setPlaying(true)
+        if (setIsPlaying) setIsPlaying(true)
+      } catch (e) {
+        console.warn("YouTube autoplay error:", e.message)
+      }
     }
   }, [song?.url, isDirectAudio, ytPlayer, setIsPlaying])
 
@@ -149,9 +161,15 @@ const PlayerBar = () => {
   }
 
   const handleYtReady = (event) => {
-    setYtPlayer(event.target)
+    const player = event.target
+    setYtPlayer(player)
     try {
-      event.target.setVolume(volume)
+      player.setVolume(volume)
+      if (song?.url && !isDirectAudio) {
+        player.playVideo()
+        setPlaying(true)
+        if (setIsPlaying) setIsPlaying(true)
+      }
     } catch { /* ignore */ }
   }
 

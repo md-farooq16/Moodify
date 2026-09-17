@@ -100,17 +100,25 @@ const ScannerPage = () => {
                       <img src={song.posterUrl} alt={song.title} className="track-art" />
                       <div className="track-info">
                         <div className="track-info-header">
-                          <span className="track-playing-label">NOW PLAYING</span>
-                          {isPlaying && (
-                            <div className="mini-wave">
-                              <span /><span /><span />
-                            </div>
-                          )}
+                          <span className="track-playing-label">▶ NOW PLAYING</span>
+                          <div className="mini-wave">
+                            <span /><span /><span />
+                          </div>
                         </div>
                         <h4 className="track-title">{song.title}</h4>
-                        <span className="track-mood-badge" style={{ backgroundColor: moodColors[detectedMood] }}>
-                          {detectedMood} Vibe
-                        </span>
+                        <p className="track-artist">{song.artist || 'Curated Selection'}</p>
+                        <div className="track-actions-row">
+                          <span className="track-mood-badge" style={{ backgroundColor: moodColors[detectedMood] }}>
+                            {detectedMood} Vibe
+                          </span>
+                          <button
+                            className="next-mood-song-btn"
+                            onClick={() => handleGetSong(detectedMood, true)}
+                            title="Play another song for this mood"
+                          >
+                            ⏭️ Another {detectedMood} Song
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ) : (

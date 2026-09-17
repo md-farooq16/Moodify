@@ -13,26 +13,53 @@ const Login = () => {
   const [errorMsg, setErrorMsg] = useState("");
 
   async function handleSubmit(e) {
-    e.preventDefault();
+    e?.preventDefault?.();
     setErrorMsg("");
     try {
       await handleLogin({ email, password });
       navigate("/");
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || "Invalid credentials. Please try again.");
+      setErrorMsg(err.response?.data?.message || (err.message.includes("Network") ? "Server unreachable. Retrying..." : "Invalid credentials. Please try again."));
     }
   }
+
+  const handleQuickDemo = async () => {
+    setEmail("121sardar8123@gmail.com");
+    setPassword("123456");
+    setErrorMsg("");
+    try {
+      await handleLogin({ email: "121sardar8123@gmail.com", password: "123456" });
+      navigate("/");
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || "Demo login failed. Please try manual entry.");
+    }
+  };
 
   return (
     <main className="lr-page">
       <div className="form-container">
         <div className="brand-header">
-          <div className="brand-badge">✨ AI MUSIC PLATFORM</div>
-          <h1>Moodify ⚡</h1>
+          <div className="brand-badge">⚡ AI MUSIC STUDIO</div>
+          <h1>Moodify</h1>
           <p>Sign in to discover music powered by your facial emotions</p>
         </div>
 
         {errorMsg && <div className="form-error">{errorMsg}</div>}
+
+        <button 
+          type="button" 
+          className="quick-demo-btn"
+          onClick={handleQuickDemo}
+          disabled={loading}
+          title="Sign in with demo credentials instantly"
+        >
+          <span>⚡</span>
+          <span>1-Click Demo Login (Farooqui)</span>
+        </button>
+
+        <div className="form-divider">
+          <span>or continue with email</span>
+        </div>
 
         <form onSubmit={handleSubmit}>
           <FormGroup
@@ -54,7 +81,14 @@ const Login = () => {
             name="password"
           />
           <button className="button" type="submit" disabled={loading}>
-            {loading ? "Authenticating..." : "Sign In to Moodify"}
+            {loading ? (
+              <>
+                <span className="btn-spinner" />
+                <span>Authenticating...</span>
+              </>
+            ) : (
+              <span>Sign In to Moodify</span>
+            )}
           </button>
         </form>
 
@@ -67,3 +101,4 @@ const Login = () => {
 };
 
 export default Login;
+
