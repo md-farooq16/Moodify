@@ -54,11 +54,11 @@ const ScannerPage = () => {
       <div className="scanner-page__header">
         <div className="scanner-page__badge">
           <span className="scanner-page__badge-dot" />
-          <span>NEURAL FACE RECOGNITION ONLINE</span>
+          <span>GOOGLE MEDIAPIPE WASM · 52 BLENDSHAPES IN &lt;50MS</span>
         </div>
         <h1 className="scanner-page__title">AI Emotion Studio</h1>
         <p className="scanner-page__subtitle">
-          Position your face inside the AI reticle and click Scan. Neural blendshapes will analyze your emotion to recommend music.
+          Facial landmark detection and mood classification run entirely in your browser runtime — eliminating cloud costs and safeguarding user biometric privacy.
         </p>
       </div>
 

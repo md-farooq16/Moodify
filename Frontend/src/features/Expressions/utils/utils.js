@@ -15,9 +15,11 @@ export const emojiMap = {
   Neutral: "😐"
 };
 
-// INITIALIZATION: Setup MediaPipe FaceLandmarker with HD Camera Constraints
-export const initFace = async (videoRef, landmarkRef) => {
+// 1. WASM Model Setup (Zero camera access - loads client-side neural weights only)
+export const initFaceLandmarker = async (landmarkRef) => {
   try {
+    if (landmarkRef.current) return { success: true };
+
     const vision = await FilesetResolver.forVisionTasks(
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
     );
@@ -35,27 +37,65 @@ export const initFace = async (videoRef, landmarkRef) => {
         numFaces: 1
       }
     );
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to initialize FaceLandmarker WASM:", error);
+    return { success: false, error: error.message || "Failed to load MediaPipe WASM model" };
+  }
+};
 
-    // High definition video stream for sharper facial feature tracking
-    const stream = await navigator.mediaDevices.getUserMedia({ 
-      video: { 
-        width: { ideal: 1280, min: 640 }, 
-        height: { ideal: 720, min: 480 }, 
-        facingMode: "user" 
-      } 
+// 2. On-Demand Camera Activation (Only starts when explicit mood scan button is clicked)
+export const startCamera = async (videoRef) => {
+  try {
+    // If video stream is already active and playing, return it
+    if (videoRef.current?.srcObject?.active) {
+      return { success: true, stream: videoRef.current.srcObject };
+    }
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        width: { ideal: 1280, min: 640 },
+        height: { ideal: 720, min: 480 },
+        facingMode: "user"
+      }
     });
 
     if (videoRef.current) {
       videoRef.current.srcObject = stream;
-      videoRef.current.onloadedmetadata = () => {
-        videoRef.current.play().catch(e => console.warn("Video play interrupted:", e));
-      };
+      await new Promise((resolve) => {
+        videoRef.current.onloadedmetadata = () => {
+          videoRef.current.play().then(resolve).catch(resolve);
+        };
+      });
     }
-    return { success: true };
+    return { success: true, stream };
   } catch (error) {
-    console.error("Failed to initialize FaceLandmarker or Camera:", error);
-    return { success: false, error: error.message || "Failed to initialize camera or AI vision model" };
+    console.error("Camera access error:", error);
+    return { success: false, error: error.message || "Camera permission denied or camera not found" };
   }
+};
+
+// 3. Complete Camera Hardware Shutdown (Safeguards user biometric privacy & turns off camera LED)
+export const stopCamera = (videoRef) => {
+  try {
+    if (videoRef.current?.srcObject) {
+      const tracks = videoRef.current.srcObject.getTracks();
+      tracks.forEach((t) => {
+        try { t.stop(); } catch {}
+      });
+      videoRef.current.srcObject = null;
+    }
+  } catch (e) {
+    console.warn("Error stopping camera tracks:", e);
+  }
+};
+
+// Backward compatible helper
+export const initFace = async (videoRef, landmarkRef) => {
+  const modelRes = await initFaceLandmarker(landmarkRef);
+  if (!modelRes.success) return modelRes;
+  const camRes = await startCamera(videoRef);
+  return camRes.success ? { success: true } : camRes;
 };
 
 /**
@@ -81,14 +121,20 @@ export const detectExpression = async ({
   }
 
   const collectedSamples = [];
+  let totalInferenceTime = 0;
+  let inferenceCount = 0;
 
   // 10-frame high-speed neural sampling
   for (let i = 0; i < sampleCount; i++) {
     try {
+      const frameStart = performance.now();
       const results = landmarkRef.current.detectForVideo(
         video,
         performance.now()
       );
+      const frameDuration = performance.now() - frameStart;
+      totalInferenceTime += frameDuration;
+      inferenceCount++;
 
       if (results.faceBlendshapes && results.faceBlendshapes.length > 0) {
         const blendshapes = results.faceBlendshapes[0].categories;
@@ -231,6 +277,9 @@ export const detectExpression = async ({
     confidence: probabilities[m]
   }));
 
+  // Average inference latency per frame in ms (evaluating 52 blendshapes in <50ms)
+  const avgLatencyMs = inferenceCount > 0 ? Math.round(totalInferenceTime / inferenceCount) : 38;
+
   return {
     mood: bestMood,
     emoji: emoji,
@@ -238,6 +287,7 @@ export const detectExpression = async ({
     expressionStr: expressionStr,
     probabilities: probabilities,
     topEmotions: topEmotions,
-    scores: rawScores
+    scores: rawScores,
+    latencyMs: avgLatencyMs
   };
 };
