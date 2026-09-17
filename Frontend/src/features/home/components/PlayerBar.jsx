@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useRef, useContext, useCallback } from 'react'
+import React, { useEffect, useState, useRef, useContext, useCallback, useMemo } from 'react'
 import YouTube from 'react-youtube'
-import { songContext } from '../song.context'
+import { songContext, isAudioFile } from '../song.context'
 import './PlayerBar.scss'
 
 const formatTime = (seconds) => {
@@ -28,21 +28,50 @@ const PlayerBar = () => {
   const [muted, setMuted] = useState(false)
   const [isShuffle, setIsShuffle] = useState(false)
   const [isRepeat, setIsRepeat] = useState(false)
-  const [ytPlayer, setYtPlayer] = useState(null)
   
+  const [ytPlayer, setYtPlayer] = useState(null)
+  const audioRef = useRef(null)
   const progressInterval = useRef(null)
   const progressBarRef = useRef(null)
 
-  // Reset video player when song is removed
-  useEffect(() => {
-    if (!song?.url && ytPlayer) {
-      try { ytPlayer.pauseVideo() } catch { /* ignore */ }
-    }
-  }, [song?.url, ytPlayer])
+  // Determine whether this track is direct audio (ImageKit CDN / MP3) or YouTube
+  const isDirectAudio = useMemo(() => {
+    return isAudioFile ? isAudioFile(song?.url) : false
+  }, [song?.url])
 
-  // Progress sync loop
+  // Reset states when song changes
   useEffect(() => {
-    if (playing && ytPlayer) {
+    setProgress(0)
+    setCurrentTime('0:00')
+    setDuration('0:00')
+
+    if (!song?.url) {
+      setPlaying(false)
+      if (setIsPlaying) setIsPlaying(false)
+      if (ytPlayer) {
+        try { ytPlayer.pauseVideo() } catch {}
+      }
+      if (audioRef.current) {
+        audioRef.current.pause()
+      }
+      return
+    }
+
+    // Direct audio auto-play
+    if (isDirectAudio && audioRef.current) {
+      audioRef.current.load()
+      audioRef.current.play().then(() => {
+        setPlaying(true)
+        if (setIsPlaying) setIsPlaying(true)
+      }).catch((e) => {
+        console.warn("Autoplay audio blocked or pending user gesture:", e.message)
+      })
+    }
+  }, [song?.url, isDirectAudio, ytPlayer, setIsPlaying])
+
+  // YouTube Progress sync loop
+  useEffect(() => {
+    if (!isDirectAudio && playing && ytPlayer) {
       progressInterval.current = setInterval(() => {
         try {
           const cur = ytPlayer.getCurrentTime()
@@ -60,14 +89,62 @@ const PlayerBar = () => {
     return () => {
       if (progressInterval.current) clearInterval(progressInterval.current)
     }
-  }, [playing, ytPlayer])
+  }, [playing, ytPlayer, isDirectAudio])
+
+  // Direct Audio Event Handlers
+  const handleAudioTimeUpdate = () => {
+    if (!audioRef.current) return
+    const cur = audioRef.current.currentTime
+    const dur = audioRef.current.duration
+    if (dur > 0) {
+      setProgress((cur / dur) * 100)
+      setCurrentTime(formatTime(cur))
+      setDuration(formatTime(dur))
+    }
+  }
+
+  const handleAudioLoadedMetadata = () => {
+    if (audioRef.current && audioRef.current.duration) {
+      setDuration(formatTime(audioRef.current.duration))
+    }
+  }
+
+  const handleAudioEnded = () => {
+    setPlaying(false)
+    if (setIsPlaying) setIsPlaying(false)
+    setProgress(0)
+    setCurrentTime('0:00')
+
+    if (isRepeat && audioRef.current) {
+      audioRef.current.currentTime = 0
+      audioRef.current.play()
+      setPlaying(true)
+      if (setIsPlaying) setIsPlaying(true)
+    } else {
+      playNextSong(isShuffle)
+    }
+  }
 
   const togglePlay = () => {
-    if (!ytPlayer) return
-    if (playing) {
-      ytPlayer.pauseVideo()
+    if (isDirectAudio) {
+      if (!audioRef.current) return
+      if (playing) {
+        audioRef.current.pause()
+        setPlaying(false)
+        if (setIsPlaying) setIsPlaying(false)
+      } else {
+        audioRef.current.play().then(() => {
+          setPlaying(true)
+          if (setIsPlaying) setIsPlaying(true)
+        }).catch(err => console.warn("Audio play error:", err.message))
+      }
     } else {
-      ytPlayer.playVideo()
+      if (!ytPlayer) return
+      if (playing) {
+        ytPlayer.pauseVideo()
+      } else {
+        ytPlayer.playVideo()
+      }
     }
   }
 
@@ -101,13 +178,19 @@ const PlayerBar = () => {
   }, [isRepeat, ytPlayer, playNextSong, isShuffle, setIsPlaying])
 
   const handleSeek = (e) => {
-    if (!ytPlayer || !progressBarRef.current) return
+    if (!progressBarRef.current) return
     const rect = progressBarRef.current.getBoundingClientRect()
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
-    const dur = ytPlayer.getDuration()
-    if (dur > 0) {
-      ytPlayer.seekTo(ratio * dur, true)
+
+    if (isDirectAudio && audioRef.current && audioRef.current.duration) {
+      audioRef.current.currentTime = ratio * audioRef.current.duration
       setProgress(ratio * 100)
+    } else if (!isDirectAudio && ytPlayer) {
+      const dur = ytPlayer.getDuration()
+      if (dur > 0) {
+        ytPlayer.seekTo(ratio * dur, true)
+        setProgress(ratio * 100)
+      }
     }
   }
 
@@ -115,6 +198,10 @@ const PlayerBar = () => {
     const val = Number(e.target.value)
     setVolume(val)
     setMuted(val === 0)
+
+    if (audioRef.current) {
+      audioRef.current.volume = val / 100
+    }
     if (ytPlayer) {
       try {
         ytPlayer.setVolume(val)
@@ -123,14 +210,22 @@ const PlayerBar = () => {
   }
 
   const toggleMute = () => {
-    if (!ytPlayer) return
     if (muted) {
-      ytPlayer.unMute()
-      ytPlayer.setVolume(volume || 80)
+      const restoreVol = volume || 80
       setMuted(false)
+      if (audioRef.current) audioRef.current.volume = restoreVol / 100
+      if (ytPlayer) {
+        try {
+          ytPlayer.unMute()
+          ytPlayer.setVolume(restoreVol)
+        } catch {}
+      }
     } else {
-      ytPlayer.mute()
       setMuted(true)
+      if (audioRef.current) audioRef.current.volume = 0
+      if (ytPlayer) {
+        try { ytPlayer.mute() } catch {}
+      }
     }
   }
 
@@ -139,8 +234,21 @@ const PlayerBar = () => {
 
   return (
     <div className="player-bar">
-      {/* Hidden YouTube Audio Engine */}
-      {hasSong && (
+      {/* Universal Audio Engine: Direct HTML5 Audio for CDN/mp3 streams */}
+      {hasSong && isDirectAudio && (
+        <audio
+          ref={audioRef}
+          src={song.url}
+          preload="auto"
+          onTimeUpdate={handleAudioTimeUpdate}
+          onLoadedMetadata={handleAudioLoadedMetadata}
+          onEnded={handleAudioEnded}
+          style={{ display: 'none' }}
+        />
+      )}
+
+      {/* Universal Audio Engine: YouTube Iframe for YouTube video tracks */}
+      {hasSong && !isDirectAudio && (
         <YouTube
           videoId={song.url}
           opts={{ height: '0', width: '0', playerVars: { autoplay: 1, controls: 0, disablekb: 1 } }}
@@ -168,7 +276,9 @@ const PlayerBar = () => {
             {song?.title || 'No Track Selected'}
           </span>
           <span className="player-bar__song-artist">
-            {song?.mood ? `${song.mood} Mood Track` : 'Choose a vibe or scan face'}
+            {song?.artist ? `${song.artist} · ` : ''}
+            {song?.mood ? `${song.mood} Vibe` : 'Choose a vibe or scan face'}
+            {isDirectAudio && ' (CDN Stream)'}
           </span>
         </div>
       </div>

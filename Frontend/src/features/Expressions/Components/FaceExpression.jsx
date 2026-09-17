@@ -11,12 +11,14 @@ export default function FaceExpression({ onMoodDetected, onMoodError }) {
   const [detecting, setDetecting] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const [initError, setInitError] = useState(null);
+  const [topEmotions, setTopEmotions] = useState([]);
+  const [detectedConfidence, setDetectedConfidence] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
 
     const setupAI = async () => {
-      setExpression("Warming up Neural Vision...");
+      setExpression("Warming up Neural Vision (HD)...");
       const res = await initFace(videoRef, landmarkRef);
       if (!isMounted) return;
 
@@ -45,7 +47,9 @@ export default function FaceExpression({ onMoodDetected, onMoodError }) {
   const handleDetect = async () => {
     if (detecting || !modelReady) return;
     setDetecting(true);
-    setExpression("Analyzing Neural Blendshapes...");
+    setExpression("Analyzing 10 Neural FACS Frames...");
+    setTopEmotions([]);
+    setDetectedConfidence(null);
 
     try {
       const result = await detectExpression({
@@ -53,12 +57,15 @@ export default function FaceExpression({ onMoodDetected, onMoodError }) {
         landmarkRef,
         historyRef,
         setExpression,
-        sampleCount: 5,
-        sampleDelayMs: 120
+        sampleCount: 10,
+        sampleDelayMs: 60
       });
 
       if (result && result.mood) {
         setExpression(result.expressionStr);
+        setTopEmotions(result.topEmotions || []);
+        setDetectedConfidence(result.confidence || 0);
+
         if (onMoodDetected) {
           onMoodDetected(result.mood);
         }
@@ -88,6 +95,12 @@ export default function FaceExpression({ onMoodDetected, onMoodError }) {
         <div className="hud-corner hud-corner--bl" />
         <div className="hud-corner hud-corner--br" />
 
+        {/* HUD Header Status */}
+        <div className="face-expression__hud-header">
+          <span className="hud-badge">⚡ Neural Vision Engine</span>
+          <span className="hud-badge hud-badge--spec">FACS 52-Blendshapes</span>
+        </div>
+
         <div className="face-expression__video-wrapper">
           <video
             ref={videoRef}
@@ -100,19 +113,47 @@ export default function FaceExpression({ onMoodDetected, onMoodError }) {
           {/* Cyber Scanning Beam Overlay */}
           {detecting && <div className="face-expression__scanner-beam" />}
 
-          {/* HUD Target Reticle */}
+          {/* HUD Target Reticle with Crosshairs */}
           <div className="face-expression__reticle">
             <div className="reticle-ring" />
+            <div className="reticle-crosshair-v" />
+            <div className="reticle-crosshair-h" />
           </div>
 
           <div className="face-expression__overlay" />
         </div>
 
+        {/* Live Top Emotions Breakdown Bars */}
+        {topEmotions.length > 0 && (
+          <div className="face-expression__metrics">
+            <div className="metrics-header">
+              <span>Emotion Probabilities (Max Accuracy)</span>
+              <span className="metrics-confidence">{detectedConfidence}% Confidence</span>
+            </div>
+            <div className="metrics-bars">
+              {topEmotions.map((item, idx) => (
+                <div key={item.mood} className="metric-row">
+                  <span className="metric-label">
+                    {item.emoji} {item.mood}
+                  </span>
+                  <div className="metric-bar-track">
+                    <div 
+                      className={`metric-bar-fill ${idx === 0 ? 'is-top' : ''}`}
+                      style={{ width: `${item.confidence}%` }}
+                    />
+                  </div>
+                  <span className="metric-value">{item.confidence}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="face-expression__controls">
           <div className={`face-expression__badge ${detecting ? "face-expression__badge--active" : ""}`}>
             <span className="face-expression__dot" />
             <span className="face-expression__text">
-              {detecting ? "Analyzing Blendshapes..." : expression}
+              {detecting ? "Sampling 10 Neural Frames..." : expression}
             </span>
           </div>
 
@@ -129,15 +170,15 @@ export default function FaceExpression({ onMoodDetected, onMoodError }) {
           >
             {detecting ? (
               <span className="btn-flex">
-                <span className="btn-spinner" /> AI Neural Scan...
+                <span className="btn-spinner" /> Scanning Blendshapes...
               </span>
             ) : !modelReady ? (
               <span className="btn-flex">
-                <span className="btn-spinner" /> Initializing AI...
+                <span className="btn-spinner" /> Initializing AI Vision...
               </span>
             ) : (
               <span className="btn-flex">
-                ⚡ Scan Face Emotion
+                ⚡ Scan Face Emotion (Max Precision)
               </span>
             )}
           </button>

@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../Auth/hooks/useAuth'
 import useSong from '../home/hooks/useSong'
+import { songContext } from '../home/song.context'
 import './Sidebar.scss'
 
 const navItems = [
@@ -26,35 +27,62 @@ const Sidebar = () => {
   const location = useLocation()
   const { user } = useAuth()
   const { handleGetSong } = useSong()
+  const { selectedMood, setSelectedMood, setIsAddModalOpen } = useContext(songContext)
 
   const params = new URLSearchParams(location.search)
-  const currentMood = params.get('mood')
+  const queryMood = params.get('mood')
+  const activeMood = queryMood || selectedMood || 'All'
+  const isAllActive = activeMood.toLowerCase() === 'all'
   const displayName = user?.username || user?.name || user?.email?.split('@')[0] || 'User'
 
   const handlePlaylistClick = (mood) => {
+    if (setSelectedMood) setSelectedMood(mood)
     navigate(`/?mood=${mood}`)
-    handleGetSong(mood)
+    handleGetSong(mood, true)
+  }
+
+  const handleHomeClick = (path) => {
+    if (path === '/') {
+      if (setSelectedMood) setSelectedMood('All')
+    }
+    navigate(path)
   }
 
   return (
     <aside className="sidebar">
       {/* Brand Logo Header */}
-      <div className="sidebar__brand" onClick={() => navigate('/')}>
+      <div className="sidebar__brand" onClick={() => handleHomeClick('/')}>
         <div className="sidebar__brand-logo">
           <span> Moodify ⚡</span>
           <div className="sidebar__brand-glow" />
         </div>
       </div>
 
+      {/* Upload Track Action Button */}
+      <div className="sidebar__action-box">
+        <button 
+          className="sidebar__upload-btn"
+          onClick={() => setIsAddModalOpen && setIsAddModalOpen(true)}
+          title="Upload audio track to Moodify"
+        >
+          <span className="upload-btn__icon">➕</span>
+          <span className="upload-btn__text">Upload Track</span>
+          <span className="upload-btn__tag">CDN</span>
+        </button>
+      </div>
+
       {/* Primary Navigation */}
       <nav className="sidebar__menu">
         {navItems.map((item) => {
-          const isActive = location.pathname === item.path && (!currentMood || currentMood.toLowerCase() === 'all')
+          const isActive = item.path === '/' 
+            ? (location.pathname === '/' && isAllActive)
+            : location.pathname === item.path
+
           return (
             <button
               key={item.path}
               className={`sidebar__menu-btn ${isActive ? 'sidebar__menu-btn--active' : ''}`}
-              onClick={() => navigate(item.path)}
+              onClick={() => handleHomeClick(item.path)}
             >
               <span className="sidebar__menu-icon">{item.icon}</span>
               <span className="sidebar__menu-label">{item.label}</span>
@@ -75,7 +103,7 @@ const Sidebar = () => {
 
         <div className="sidebar__playlist-list">
           {moodPlaylists.map((pl) => {
-            const isSelected = currentMood?.toLowerCase() === pl.mood.toLowerCase()
+            const isSelected = activeMood.toLowerCase() === pl.mood.toLowerCase()
             return (
               <button
                 key={pl.mood}
@@ -88,8 +116,15 @@ const Sidebar = () => {
                 </div>
                 <div className="sidebar__playlist-meta">
                   <span className="sidebar__playlist-name">{pl.label}</span>
-                  <span className="sidebar__playlist-sub">Curated Playlist</span>
+                  <span className="sidebar__playlist-sub">Curated Library</span>
                 </div>
+                {isSelected && (
+                  <div className="sidebar__playlist-playing-indicator" style={{ backgroundColor: pl.color }}>
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                )}
               </button>
             )
           })}

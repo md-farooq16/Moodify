@@ -39,6 +39,32 @@
     &--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
   }
 
+  &__hud-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    z-index: 5;
+
+    .hud-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #c084fc;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+
+      &--spec {
+        color: #38bdf8;
+        background: rgba(6, 182, 212, 0.15);
+        border-color: rgba(6, 182, 212, 0.3);
+      }
+    }
+  }
+
   &__video-wrapper {
     position: relative;
     border-radius: var(--radius-lg);
@@ -83,11 +109,25 @@
     z-index: 3;
 
     .reticle-ring {
-      width: 100px;
-      height: 100px;
-      border: 1px dashed rgba(139, 92, 246, 0.35);
+      width: 110px;
+      height: 110px;
+      border: 1px dashed rgba(139, 92, 246, 0.45);
       border-radius: 50%;
       animation: spinReticle 12s linear infinite;
+    }
+
+    .reticle-crosshair-v {
+      position: absolute;
+      width: 1px;
+      height: 130px;
+      background: linear-gradient(180deg, transparent, rgba(6, 182, 212, 0.4), transparent);
+    }
+
+    .reticle-crosshair-h {
+      position: absolute;
+      height: 1px;
+      width: 130px;
+      background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.4), transparent);
     }
   }
 
@@ -97,6 +137,81 @@
     pointer-events: none;
     background: radial-gradient(circle at center, transparent 40%, rgba(7, 9, 19, 0.5) 100%);
     z-index: 2;
+  }
+
+  /* Real-Time Metrics Breakdown */
+  &__metrics {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 2;
+
+    .metrics-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+
+      .metrics-confidence {
+        color: #10b981;
+        font-weight: 800;
+      }
+    }
+
+    .metrics-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .metric-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+
+      .metric-label {
+        width: 85px;
+        color: #f1f5f9;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .metric-bar-track {
+        flex: 1;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+      }
+
+      .metric-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.5);
+        transition: width 0.4s ease;
+
+        &.is-top {
+          background: linear-gradient(90deg, #8b5cf6, #10b981);
+          box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+      }
+
+      .metric-value {
+        width: 32px;
+        text-align: right;
+        color: #94a3b8;
+        font-weight: 700;
+      }
+    }
   }
 
   &__controls {

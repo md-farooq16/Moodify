@@ -18,7 +18,7 @@ const ScannerPage = () => {
   const [detectedMood, setDetectedMood] = useState(null)
   const [showResult, setShowResult] = useState(false)
   const [scanError, setScanError] = useState(null)
-  const { song, isPlaying } = useContext(songContext)
+  const { song, isPlaying, setSelectedMood } = useContext(songContext)
   const { handleGetSong, loading } = useSong()
 
   const handleMoodDetected = (rawMood) => {
@@ -32,7 +32,8 @@ const ScannerPage = () => {
     setScanError(null);
     setDetectedMood(moodName);
     setShowResult(true);
-    handleGetSong(moodName);
+    if (setSelectedMood) setSelectedMood(moodName);
+    handleGetSong(moodName, true);
   }
 
   const handleMoodError = (errorMsg) => {
@@ -43,7 +44,8 @@ const ScannerPage = () => {
     setScanError(null);
     setDetectedMood(mood);
     setShowResult(true);
-    handleGetSong(mood);
+    if (setSelectedMood) setSelectedMood(mood);
+    handleGetSong(mood, true);
   }
 
   return (
